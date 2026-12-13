@@ -12,6 +12,9 @@ from pathlib import Path
 from .settings import Account
 
 
+LEGACY_GRANTS = Path("/var/lib/miab-mcp/grants.db")
+
+
 @dataclass(frozen=True)
 class Grant:
     revoked: bool = False

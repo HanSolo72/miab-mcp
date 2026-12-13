@@ -39,7 +39,7 @@ from starlette.routing import Route
 from .accounts import MailboxRegistry
 from .attachments import AttachmentError
 from .drafts import build_draft
-from .grants import GrantStore
+from .grants import LEGACY_GRANTS, GrantStore
 from .i18n import select_locale, translate
 from .mailbox import Filters, Mailbox, MessageKey, PAGE_SIZE_MAX, MailboxError, SearchResult
 from .oauth import PublicOAuth
@@ -56,7 +56,6 @@ TOKEN = re.compile(r"Bearer ([A-Za-z0-9_-]{43})", re.IGNORECASE | re.ASCII)
 LOG = logging.getLogger("miab_mcp")
 CURSOR_LIFETIME = 15 * 60
 CREDENTIAL_SWEEP_INTERVAL = 60
-LEGACY_GRANTS = Path("/var/lib/miab-mcp/grants.db")
 BRIDGE_KEY = Path("/etc/miab-mcp/roundcube.key")
 VERSION_PATH = Path(__file__).resolve().parents[1] / "roundcube/miab_mcp/VERSION"
 
@@ -564,12 +563,19 @@ def create_management_app(config_path: Path, key: Path, connect=Mailbox.connect,
     return Starlette(routes=[Route(ROUNDCUBE_PATH, bridge.handle, methods=["GET", "POST"])], lifespan=lifespan)
 
 
+def warn_legacy_accounts(settings: Settings) -> None:
+    if settings.has_legacy_accounts:
+        LOG.warning("Legacy accounts remain in config.json (mailboxes: %s). Run configure scrub-legacy-accounts as root.",
+                    ", ".join(repr(account.username) for account in settings.accounts) or "none")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", action="store_true")
     args = parser.parse_args()
     settings = load_config(DEFAULT_CONFIG)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    warn_legacy_accounts(settings)
     if args.public:
         app = create_app(DEFAULT_CONFIG, public_oauth=PublicOAuth(read_origin(), OAuthStore(DATABASE)))
     else:
@@ -583,6 +589,7 @@ def main() -> None:
         elif DATABASE.exists():
             store = OAuthStore(DATABASE)
         app = create_management_app(DEFAULT_CONFIG, BRIDGE_KEY, oauth=oauth, store=store)
+    del settings
     uvicorn.run(
         app,
         host="127.0.0.1",

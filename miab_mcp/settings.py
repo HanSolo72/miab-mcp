@@ -29,10 +29,16 @@ class Settings:
     imap_host: str
     signing_key: bytes
     accounts: tuple[Account, ...]
+    has_legacy_accounts: bool = False
 
 
 def load_config(path: Path) -> Settings:
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    return parse_config(json.loads(path.read_text(encoding="utf-8")))
+
+
+def parse_config(raw: dict) -> Settings:
+    if not isinstance(raw, dict) or not isinstance(raw.get("accounts", {}), dict):
+        raise ValueError("Invalid configuration object.")
     host = raw["imap_host"]
     key = raw["signing_key"]
     if not isinstance(host, str) or not HOSTNAME.fullmatch(host):
@@ -66,4 +72,4 @@ def load_config(path: Path) -> Settings:
         usernames.add(username.casefold())
         if digest is not None:
             digests.add(digest)
-    return Settings(host, bytes.fromhex(key), tuple(accounts))
+    return Settings(host, bytes.fromhex(key), tuple(accounts), "accounts" in raw)

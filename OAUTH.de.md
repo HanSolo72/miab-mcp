@@ -25,6 +25,19 @@ bash /opt/miab-mcp/oauth.sh enable
 
 Die Installation meldet `Installed MIAB-MCP v1.0.0.`. Nach erfolgreicher HTTPS-Aktivierung erscheinen `HTTPS check passed for MCP and both OAuth metadata routes.` und `MCP URL:`. Die öffentliche URL bleibt dieselbe. Das Upgrade übernimmt die bisherigen Postfach-IDs, OAuth-Verbindungen, Ordnerfreigaben, Widerrufe und Verlaufseinträge. Vorhandene Verbindungen behalten ihre Tool-Freigaben.
 
+### Alte Klartextkonten entfernen
+
+Wenn das Journal alte `accounts` in `config.json` meldet, führe diesen Befehl als `root` auf der aktualisierten Installation mit ihrer bestehenden OAuth-Datenbank aus.
+
+~~~bash
+cd /opt/miab-mcp &&
+.venv/bin/python -m miab_mcp.configure scrub-legacy-accounts
+~~~
+
+Der Befehl prüft die Zugangsdaten fehlender Konten über IMAPS, importiert diese in die verschlüsselte Datenbank und entfernt anschließend `accounts` atomar aus `config.json`. Die übrigen Einstellungen, der Eigentümer und die Dateirechte bleiben erhalten. Vorhandene Datenbankeinträge haben Vorrang, auch bei deaktiviertem Postfachzugriff. Der Befehl kann wiederholt werden. Frühere Sicherungen können weiterhin Klartextpasswörter enthalten.
+
+Bei der Migration ordnet `token_digest` alten dateibasierten Konten ihre Ordnerfreigaben und ihren Widerrufsstatus aus `grants.db` zu. Die OAuth-Token liegen in einem separaten Speicher.
+
 ## Sprache und installierte Version prüfen
 
 1. Stelle Roundcube unter **Einstellungen → Benutzeroberfläche → Sprache** auf Georgisch und speichere. Öffne **Einstellungen → MCP-Zugriff**. Der Menüpunkt sollte `MCP წვდომა` lauten. Auf der Seite steht über den Verbindungen `MIAB-MCP v1.0.0`.
