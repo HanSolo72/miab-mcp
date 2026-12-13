@@ -34,6 +34,6 @@ Run this on the MIAB server.
 
 The command downloads only the small setup script. It does not need the installation archive or its checksum.
 
-The command removes the Roundcube integration and public MCP routes and stops the MCP services. It moves the application files, configuration and OAuth database to a protected directory under `/root` for recovery. The final output reads `MIAB-MCP uninstalled successfully. Mailboxes and messages were preserved.` The backup path appears directly below it.
+The command removes the Roundcube integration and public MCP routes and stops the MCP services. It moves the application files, configuration and OAuth database to a protected `/root/miab-mcp-backup.*` directory. The success message is followed by the backup path and a warning. A backup containing the database and configuration also contains the key needed to decrypt the stored passwords. Protect it as credential material.
 
 Reload Roundcube. Webmail remains available and the **MCP access** menu item disappears.

@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Izveidojiet mapes',
     'oauth_tool_create_draft' => 'Izveidojiet melnrakstus',
     'oauth_tool_send_message' => 'Nosūtīt e-pastu',
+    'oauth_send_warning' => 'Iespējojiet tikai tad, ja nepieciešams. E-pasts var pamudināt klientu nosūtīt datus. Serveris nevar pārbaudīt, vai persona ir pārskatījusi priekšskatījumu.',
     'oauth_invalid_tools' => 'Atlasiet vismaz vienu pieejamo rīku.',
     'oauth_deny' => 'Noraidīt',
     'oauth_connections' => 'OAuth savienojumi',

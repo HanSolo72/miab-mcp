@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Crear carpetas',
     'oauth_tool_create_draft' => 'Crear borradores',
     'oauth_tool_send_message' => 'Enviar correo',
+    'oauth_send_warning' => 'Activa esta opción solo si la necesitas. Un correo puede inducir al cliente a enviar datos. El servidor no puede verificar que una persona haya revisado la vista previa.',
     'oauth_invalid_tools' => 'Selecciona al menos una herramienta disponible.',
     'oauth_deny' => 'Denegar',
     'oauth_connections' => 'Conexiones OAuth',

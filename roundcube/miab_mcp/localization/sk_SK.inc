@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Vytvorte priečinky',
     'oauth_tool_create_draft' => 'Vytvárajte koncepty',
     'oauth_tool_send_message' => 'Odoslať e-mail',
+    'oauth_send_warning' => 'Povoľte len v prípade potreby. Správa môže klienta podnietiť na odoslanie údajov. Server nedokáže overiť, či náhľad skontroloval človek.',
     'oauth_invalid_tools' => 'Vyberte aspoň jeden dostupný nástroj.',
     'oauth_deny' => 'Odmietnuť',
     'oauth_connections' => 'Pripojenia OAuth',

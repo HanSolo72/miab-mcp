@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Loo kaustu',
     'oauth_tool_create_draft' => 'Loo mustandid',
     'oauth_tool_send_message' => 'Saada meil',
+    'oauth_send_warning' => 'Luba ainult vajaduse korral. E-kiri võib ajendada klienti andmeid saatma. Server ei saa kontrollida, kas inimene vaatas eelvaate üle.',
     'oauth_invalid_tools' => 'Valige vähemalt üks saadaolev tööriist.',
     'oauth_deny' => 'Keela',
     'oauth_connections' => 'OAuthi ühendused',

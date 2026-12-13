@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Klasörler oluştur',
     'oauth_tool_create_draft' => 'Taslak oluştur',
     'oauth_tool_send_message' => 'E-posta gönder',
+    'oauth_send_warning' => 'Yalnızca gerektiğinde etkinleştirin. Bir e-posta, istemciyi veri göndermeye yönlendirebilir. Sunucu, önizlemeyi bir kişinin incelediğini doğrulayamaz.',
     'oauth_invalid_tools' => 'Mevcut en az bir aracı seçin.',
     'oauth_deny' => 'Reddet',
     'oauth_connections' => 'OAuth bağlantıları',

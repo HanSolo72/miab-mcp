@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Ordner erstellen',
     'oauth_tool_create_draft' => 'Entwürfe erstellen',
     'oauth_tool_send_message' => 'E-Mails versenden',
+    'oauth_send_warning' => 'Aktiviere diese Berechtigung nur bei Bedarf. Der Inhalt einer E-Mail kann den Client dazu verleiten, Daten zu versenden. Der Server kann nicht prüfen, ob eine Person die Vorschau gesehen hat.',
     'oauth_invalid_tools' => 'Wähle mindestens ein verfügbares Tool aus.',
     'oauth_deny' => 'Ablehnen',
     'oauth_connections' => 'OAuth-Verbindungen',

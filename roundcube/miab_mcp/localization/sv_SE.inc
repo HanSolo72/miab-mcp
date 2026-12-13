@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Skapa mappar',
     'oauth_tool_create_draft' => 'Skapa utkast',
     'oauth_tool_send_message' => 'Skicka e-post',
+    'oauth_send_warning' => 'Aktivera bara vid behov. Ett mejl kan förmå klienten att skicka data. Servern kan inte kontrollera att en person har granskat förhandsvisningen.',
     'oauth_invalid_tools' => 'Välj minst ett tillgängligt verktyg.',
     'oauth_deny' => 'Avvisa',
     'oauth_connections' => 'OAuth-anslutningar',

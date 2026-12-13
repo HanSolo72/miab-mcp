@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Twórz foldery',
     'oauth_tool_create_draft' => 'Twórz wersje robocze',
     'oauth_tool_send_message' => 'Wyślij e-mail',
+    'oauth_send_warning' => 'Włącz tylko w razie potrzeby. Wiadomość może skłonić klienta do wysłania danych. Serwer nie może sprawdzić, czy człowiek obejrzał podgląd.',
     'oauth_invalid_tools' => 'Wybierz przynajmniej jedno dostępne narzędzie.',
     'oauth_deny' => 'Odmów',
     'oauth_connections' => 'Połączenia OAuth',

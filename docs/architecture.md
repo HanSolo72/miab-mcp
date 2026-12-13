@@ -65,6 +65,8 @@ Use a regular mailbox for MCP access. The Roundcube session identifies the mailb
 
 The main state database is `/var/lib/miab-mcp/oauth.db`. Its metadata columns are readable with database access. Encryption is applied to individual sensitive payloads.
 
+Both systemd units run as `miab-mcp` and share the database, configuration and signing key. The processes have separate listeners and no operating-system isolation from one another. Encryption protects the mailbox password against disclosure of the database alone. A host or service-user compromise can expose both the ciphertext and the key. The service authenticates to IMAP with the regular password and has full access to the mailbox at that layer. Folder and tool limits are enforced in the application.
+
 | Data | Location and representation |
 | --- | --- |
 | Mailbox credentials | SQLite stores the enrolled IMAP password in a Fernet-encrypted credential record bound to the account ID and username. The encryption key is derived with HKDF-SHA-256 from the signing key in `/etc/miab-mcp/config.json`. Mailbox identities, account IDs and Roundcube special-folder names are stored as metadata. |
@@ -76,11 +78,17 @@ The main state database is `/var/lib/miab-mcp/oauth.db`. Its metadata columns ar
 
 For a restorable backup, keep a consistent snapshot of `oauth.db` with the matching `config.json`. The original signing key is needed to decrypt saved credentials and prepared messages and validate references. Preserve the deployment's OAuth origin in `/etc/miab-mcp/oauth-origin` or recreate it through activation on the same MIAB primary hostname. Preserve both matching bridge key files or recreate the pair through `roundcube.sh enable`. Protect backups as credential material. An older database snapshot restores its grant state as of the backup, so review connections and revocations before re-exposing the service.
 
+Uninstallation moves the database and configuration containing the signing key into the same protected directory under `/root/miab-mcp-backup.*`. Anyone who obtains that backup can recover passwords present in the database snapshot.
+
 | Operator action | Effect |
 | --- | --- |
 | Update IMAP access after a password change | Sign in to Roundcube with the new password and choose **Update IMAP access**. The service verifies and replaces the stored credential. Existing OAuth grants retain their mailbox association. |
-| Revoke one connection | The revoked grant can no longer authorize another MCP request or refresh. Other grants remain active. History display is separate from authorization. |
+| Revoke one connection | The revoked grant can no longer authorize another MCP request or refresh. Revoking the last active connection clears the credential in the same transaction. History remains in the database. |
+| Let the last connection expire | The private service removes the credential on its next cleanup pass. Set up MCP access again in Roundcube before approving a new connection. |
+| Set up MCP access without approving a client | The credential expires after 24 hours. **Update IMAP access** restarts that initial period. The upgrade starts the period on migration for an existing mailbox without recorded approvals. |
 | Disable MCP access for the mailbox | The registry clears its credential, disables new approvals and revokes all grants for that mailbox. Backups can still contain previously saved credentials. |
+
+The private service checks for expired credentials at startup and once per minute. This covers idle deployments and downtime while keeping cleanup inside the existing database transaction model.
 
 The service journal records internal mailbox and OAuth client IDs, tool names, outcomes and elapsed times. It also records successful mailbox setup, credential changes and folder updates, dynamic registration details and the MCP revision header when supplied. Tool audit entries omit passwords, tokens, search terms and message bodies. The nginx MCP access log and the Python listeners' access logs are disabled by the supplied configuration. Dovecot, Postfix and Roundcube have their own logging configurations.
 
@@ -99,7 +107,7 @@ The service journal records internal mailbox and OAuth client IDs, tool names, o
 
 Approved data leaves the MIAB host when the connector returns it to a remote MCP client. The client's provider or operator determines how it stores or processes those results. Revocation controls future requests to MIAB-MCP. Clients may retain data they already received.
 
-For direct sending, the user reviews and explicitly confirms the preview in the client. The client submits the bound preview reference. MIAB-MCP sends the prepared message and envelope addresses to Postfix, which handles delivery to the recipients. An SMTP acceptance confirms receipt by Postfix. After acceptance, MIAB-MCP attempts to save a copy in the configured Roundcube Sent folder through IMAP. A repeat call on the same preview cannot start a second SMTP attempt. See the [MCP tool reference](mcp-tools.md) for all parameters, limits, and error states.
+For direct sending, the `send_message` tool description instructs the client to show the preview and obtain explicit confirmation. The server validates the bound preview reference and the grant. It cannot verify that a person reviewed the preview. Email content can contain instructions that induce a client with read and send permissions to send data. Enable **Send email** only when needed. MIAB-MCP sends the prepared message and envelope addresses to Postfix, which handles delivery. An SMTP acceptance confirms receipt by Postfix. After acceptance, MIAB-MCP attempts to save a copy in the configured Roundcube Sent folder through IMAP. A repeat call on the same preview cannot start a second SMTP attempt. See the [MCP tool reference](mcp-tools.md) for all parameters, limits, and error states.
 
 ## Compatibility and verification
 

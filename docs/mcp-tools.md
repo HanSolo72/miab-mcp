@@ -164,6 +164,8 @@ Enable **Create drafts** and approve the configured Drafts folder. A reply or fo
 
 Enable **Send email** for this OAuth connection. This single switch grants both send tools. In Roundcube, open **MCP access** to synchronize the configured **Sent** special folder. The grant must include that folder, and replies also require the source folder. The signed-in mailbox determines the sender.
 
+Enable this permission only when needed. Email content can prompt a client with read and send permissions to send data. The `send_message` description instructs the client to obtain human confirmation. The server validates the preview reference and cannot verify that a person reviewed the preview.
+
 **Result.** `from`, `to`, `subject`, `body`, `message_id`, `sent_folder`, `reference` and `expires_at` (Unix seconds). Replies also report `quote_status` and an optional localized `quote_warning`. The reference identifies the exact preview and is valid for up to five minutes before submission. A connection can hold eight pending previews. Review the displayed sender, recipients, subject and full text before confirming. Preparing a preview does not contact SMTP.
 
 ```json

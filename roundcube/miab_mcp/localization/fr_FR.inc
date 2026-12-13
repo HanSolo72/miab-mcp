@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Créer des dossiers',
     'oauth_tool_create_draft' => 'Créer des brouillons',
     'oauth_tool_send_message' => 'Envoyer des messages',
+    'oauth_send_warning' => 'Activez uniquement si nécessaire. Un courriel peut inciter le client à envoyer des données. Le serveur ne peut pas vérifier qu’une personne a examiné l’aperçu.',
     'oauth_invalid_tools' => 'Sélectionnez au moins un outil disponible.',
     'oauth_deny' => 'Refuser',
     'oauth_connections' => 'Connexions OAuth',

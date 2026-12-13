@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Hozzon létre mappákat',
     'oauth_tool_create_draft' => 'Piszkozatok létrehozása',
     'oauth_tool_send_message' => 'E-mail küldése',
+    'oauth_send_warning' => 'Csak szükség esetén engedélyezd. Egy e-mail adatküldésre késztetheti a klienst. A kiszolgáló nem tudja ellenőrizni, hogy ember nézte-e át az előnézetet.',
     'oauth_invalid_tools' => 'Válasszon ki legalább egy rendelkezésre álló eszközt.',
     'oauth_deny' => 'Elutasítás',
     'oauth_connections' => 'OAuth kapcsolatok',

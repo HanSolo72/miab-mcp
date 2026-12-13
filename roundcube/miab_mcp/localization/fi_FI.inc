@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Luo kansioita',
     'oauth_tool_create_draft' => 'Luo luonnoksia',
     'oauth_tool_send_message' => 'Lähetä sähköpostia',
+    'oauth_send_warning' => 'Ota käyttöön vain tarvittaessa. Sähköposti voi saada asiakkaan lähettämään tietoja. Palvelin ei voi varmistaa, että ihminen tarkisti esikatselun.',
     'oauth_invalid_tools' => 'Valitse vähintään yksi käytettävissä oleva työkalu.',
     'oauth_deny' => 'Hylkää',
     'oauth_connections' => 'OAuth-yhteydet',

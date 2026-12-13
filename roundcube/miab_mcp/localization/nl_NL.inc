@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Maak mappen',
     'oauth_tool_create_draft' => 'Maak concepten',
     'oauth_tool_send_message' => 'E-mail verzenden',
+    'oauth_send_warning' => 'Schakel dit alleen in als het nodig is. Een e-mail kan de client ertoe aanzetten gegevens te versturen. De server kan niet controleren of iemand het voorbeeld heeft bekeken.',
     'oauth_invalid_tools' => 'Selecteer ten minste één beschikbaar hulpmiddel.',
     'oauth_deny' => 'Weigeren',
     'oauth_connections' => 'OAuth-verbindingen',

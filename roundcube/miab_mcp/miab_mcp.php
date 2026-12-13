@@ -282,10 +282,14 @@ class miab_mcp extends rcube_plugin
             if (!array_key_exists($tool, $tools)) {
                 continue;
             }
-            $switches .= html::div('form-check', html::tag('label', [],
+            $switch = html::tag('label', [],
                 html::tag('input', ['type' => 'checkbox', 'name' => '_miab_tools[]', 'value' => $tool,
                     'autocomplete' => 'off', 'checked' => $tools[$tool] ? 'checked' : null]) . ' ' . $this->label('oauth_tool_' . $tool)
-            ));
+            );
+            if ($tool === 'send_message') {
+                $switch .= html::p('hint miab-mcp-send-warning', $this->label('oauth_send_warning'));
+            }
+            $switches .= html::div('form-check', $switch);
         }
         return html::tag('fieldset', [], html::tag('legend', [], $this->label('oauth_permissions'))
             . html::p('hint', $this->label($hint)) . html::div('miab-mcp-folders', $switches));

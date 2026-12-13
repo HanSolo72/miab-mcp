@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Create folders',
     'oauth_tool_create_draft' => 'Create drafts',
     'oauth_tool_send_message' => 'Send email',
+    'oauth_send_warning' => 'Enable only when needed. Email content can prompt the client to send data. The server cannot verify that a person reviewed the preview.',
     'oauth_invalid_tools' => 'Select at least one available tool.',
     'oauth_deny' => 'Deny',
     'oauth_connections' => 'OAuth connections',

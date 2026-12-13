@@ -134,6 +134,7 @@ class PluginFixture extends miab_mcp
     public array $folders = ['INBOX'];
     public bool $oauth_enabled = true;
     public string $status = 'configured';
+    public bool $credential_expired = false;
     public array $hidden_connections = [];
     public ?array $connection_folders = ['Archive'];
     public ?string $display_name = null;
@@ -170,7 +171,7 @@ class PluginFixture extends miab_mcp
         }
         $available = ['INBOX', 'Archive', 'Test < & "'];
         $state = [
-            'status' => $this->status, 'defaults_enabled' => true,
+            'status' => $this->status, 'defaults_enabled' => true, 'credential_expired' => $this->credential_expired,
             'folders' => $this->mode === 'all' ? null : $this->folders, 'available_folders' => $available,
         ];
         if ($this->oauth_enabled) {
@@ -376,6 +377,8 @@ foreach ($translations as $locale => [$title, $move_label, $history_label, $rena
         && str_contains($renamed, 'Grok &lt;test&gt;</p>'),
         'The escaped alias and registered name appear together');
     $renamed_view = settings_xpath($renamed);
+    verify($renamed_view->query('//div[label/input[@value="send_message"]]/p[contains(@class,"miab-mcp-send-warning")]')->length > 0,
+        'The send permission has its security warning beside the checkbox');
     verify($renamed_view->query('//input[@id="miab-mcp-display-name-active-grant"]')->item(0)->getAttribute('value')
         === $_POST['_miab_display_name'], 'The input safely contains the current alias');
     $_POST['_miab_display_name'] = '';
@@ -391,6 +394,13 @@ foreach ($translations as $locale => [$title, $move_label, $history_label, $rena
         'The enrollment page prominently warns about administrator credentials');
     verify($missing->query('//form[.//input[@value="mailbox_enable"]]//label[contains(., "MIAB")]')->length === 1,
         'The enrollment checkbox includes the administrator password disclosure');
+    $plugin->credential_expired = true;
+    $expired_view = settings_xpath($renderer->finish($plugin->body()));
+    $hints = array_map(fn ($node) => $node->textContent, iterator_to_array($expired_view->query('//p[@class="hint"]')));
+    verify(in_array(rcmail::get_instance()->texts['miab_mcp.mailbox_access_expired'], $hints, true)
+        && $expired_view->query('//form[.//input[@value="mailbox_enable"]]')->length === 1,
+        'An expired credential displays the localized notice and offers setup again');
+    $plugin->credential_expired = false;
     $plugin->status = 'configured';
     $plugin->oauth_enabled = false;
     verify(!str_contains($plugin->body(), 'id="miab-mcp-endpoint"'), 'OAuth disabled hides the public URL');

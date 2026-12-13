@@ -122,3 +122,5 @@ systemctl daemon-reload
 announce 'MIAB-MCP uninstalled successfully. Mailboxes and messages were preserved.' \
     'MIAB-MCP erfolgreich deinstalliert. Postfächer und Nachrichten bleiben erhalten.'
 announce "Backup: $backup" "Sicherung: $backup"
+announce 'Warning: The backup can contain the OAuth database and its decryption key. Protect it like mailbox passwords.' \
+    'Warnung: Die Sicherung kann die OAuth-Datenbank und den zugehörigen Schlüssel enthalten. Schütze sie wie Postfachpasswörter.' >&2

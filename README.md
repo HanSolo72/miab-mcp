@@ -15,6 +15,12 @@ The reference deployment is Mail-in-a-Box v78 on Ubuntu 22.04.5 LTS with Roundcu
 - Extract text from PDF and plain-text attachments on demand.
 - With separate permissions, move messages, change read status, create folders, save drafts or send new messages and replies after reviewing a preview.
 
+## Security considerations
+
+MIAB-MCP stores your regular mailbox password encrypted on the Mail-in-a-Box host. The service can decrypt it and authenticate to the full mailbox through IMAP. Encryption protects the password if only the database leaks. A compromise of the host or the shared service user can expose both the database and the key. Use a mailbox without MIAB administrator privileges.
+
+Enable **Send email** only when needed. If a client can read and send, instructions in an incoming email can induce it to send data. The send tool tells the client to obtain confirmation after showing the preview. The server can validate the preview reference, but it cannot verify that a person reviewed it. [Security policy](SECURITY.md)
+
 ## Documentation and support
 
 - [Architecture, data handling and compatibility](docs/architecture.md) and [example configuration](examples/config.example.json).

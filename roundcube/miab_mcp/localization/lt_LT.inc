@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Sukurti aplankus',
     'oauth_tool_create_draft' => 'Kurti juodraščius',
     'oauth_tool_send_message' => 'Siųsti el. laišką',
+    'oauth_send_warning' => 'Įjunkite tik prireikus. Laiškas gali paskatinti klientą siųsti duomenis. Serveris negali patikrinti, ar peržiūrą perskaitė žmogus.',
     'oauth_invalid_tools' => 'Pasirinkite bent vieną galimą įrankį.',
     'oauth_deny' => 'Atmesti',
     'oauth_connections' => 'OAuth ryšiai',

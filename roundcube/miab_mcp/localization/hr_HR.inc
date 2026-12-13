@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Stvorite mape',
     'oauth_tool_create_draft' => 'Stvorite nacrte',
     'oauth_tool_send_message' => 'Pošalji e-poštu',
+    'oauth_send_warning' => 'Omogućite samo po potrebi. Poruka može navesti klijenta da pošalje podatke. Poslužitelj ne može potvrditi da je osoba pregledala pretpregled.',
     'oauth_invalid_tools' => 'Odaberite barem jedan dostupan alat.',
     'oauth_deny' => 'Odbij',
     'oauth_connections' => 'OAuth veze',

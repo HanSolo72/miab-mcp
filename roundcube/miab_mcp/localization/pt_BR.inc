@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Crie pastas',
     'oauth_tool_create_draft' => 'Crie rascunhos',
     'oauth_tool_send_message' => 'Enviar e-mail',
+    'oauth_send_warning' => 'Ative apenas quando necessário. Um e-mail pode induzir o cliente a enviar dados. O servidor não consegue verificar se uma pessoa revisou a prévia.',
     'oauth_invalid_tools' => 'Selecione pelo menos uma ferramenta disponível.',
     'oauth_deny' => 'Negar',
     'oauth_connections' => 'Conexões OAuth',

@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Opret mapper',
     'oauth_tool_create_draft' => 'Opret kladder',
     'oauth_tool_send_message' => 'Send e-mail',
+    'oauth_send_warning' => 'Aktivér kun ved behov. En mail kan få klienten til at sende data. Serveren kan ikke kontrollere, om en person har gennemgået forhåndsvisningen.',
     'oauth_invalid_tools' => 'Vælg mindst ét tilgængeligt værktøj.',
     'oauth_deny' => 'Afvis',
     'oauth_connections' => 'OAuth-forbindelser',

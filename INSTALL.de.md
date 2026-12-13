@@ -34,6 +34,6 @@ Führe diesen Befehl auf der MIAB-Box aus:
 
 Der Einzeiler lädt nur das kleine Setup-Skript. Das Installationsarchiv und seine Prüfsumme sind für die Deinstallation überflüssig.
 
-Der Befehl entfernt die Roundcube-Integration und die öffentlichen MCP-Routen und stoppt die MCP-Dienste. Er verschiebt Programmdateien, Konfiguration und OAuth-Datenbank zur Wiederherstellung in ein geschütztes Verzeichnis unter `/root`. Die Abschlussmeldung lautet `MIAB-MCP erfolgreich deinstalliert. Postfächer und Nachrichten bleiben erhalten.` Direkt darunter steht der Sicherungspfad.
+Der Befehl entfernt die Roundcube-Integration und die öffentlichen MCP-Routen und stoppt die MCP-Dienste. Er verschiebt Programmdateien, Konfiguration und OAuth-Datenbank in ein geschütztes Verzeichnis unter `/root/miab-mcp-backup.*`. Nach der Erfolgsmeldung erscheinen der Sicherungspfad und eine Warnung. Enthält die Sicherung Datenbank und Konfiguration, enthält sie auch den Schlüssel für die Postfachpasswörter. Schütze die Sicherung wie Zugangsdaten.
 
 Lade Roundcube neu. Webmail bleibt erreichbar und der Menüpunkt **MCP-Zugriff** verschwindet.

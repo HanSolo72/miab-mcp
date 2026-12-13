@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Lag mapper',
     'oauth_tool_create_draft' => 'Lag utkast',
     'oauth_tool_send_message' => 'Send e-post',
+    'oauth_send_warning' => 'Aktiver bare ved behov. En e-post kan få klienten til å sende data. Tjeneren kan ikke bekrefte at en person har sett gjennom forhåndsvisningen.',
     'oauth_invalid_tools' => 'Velg minst ett tilgjengelig verktøy.',
     'oauth_deny' => 'Avslå',
     'oauth_connections' => 'OAuth-tilkoblinger',

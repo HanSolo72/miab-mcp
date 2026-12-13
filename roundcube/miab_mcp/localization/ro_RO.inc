@@ -81,6 +81,7 @@ $labels = [
     'oauth_tool_create_folder' => 'Creați foldere',
     'oauth_tool_create_draft' => 'Creați schițe',
     'oauth_tool_send_message' => 'Trimite e-mail',
+    'oauth_send_warning' => 'Activează doar dacă este necesar. Un e-mail poate determina clientul să trimită date. Serverul nu poate verifica dacă o persoană a consultat previzualizarea.',
     'oauth_invalid_tools' => 'Selectați cel puțin un instrument disponibil.',
     'oauth_deny' => 'Refuză',
     'oauth_connections' => 'Conexiuni OAuth',
