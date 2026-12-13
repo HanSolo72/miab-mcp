@@ -387,6 +387,10 @@ foreach ($translations as $locale => [$title, $move_label, $history_label, $rena
         && $missing->query('//form[.//input[@value="mailbox_enable"]]')->length === 1,
         'An unconfigured account sees only the enrollment form');
     verify($missing->query('//input[@name="password"]')->length === 0, 'No password field is rendered in the browser');
+    verify($missing->query('//p/strong[contains(., "MIAB")]')->length === 1,
+        'The enrollment page prominently warns about administrator credentials');
+    verify($missing->query('//form[.//input[@value="mailbox_enable"]]//label[contains(., "MIAB")]')->length === 1,
+        'The enrollment checkbox includes the administrator password disclosure');
     $plugin->status = 'configured';
     $plugin->oauth_enabled = false;
     verify(!str_contains($plugin->body(), 'id="miab-mcp-endpoint"'), 'OAuth disabled hides the public URL');
@@ -395,6 +399,12 @@ foreach ($translations as $locale => [$title, $move_label, $history_label, $rena
     $_POST = ['_token' => 'roundcube-csrf-token', '_miab_confirm' => '1', '_miab_action' => 'mailbox_enable',
         'account' => 'b@example.test', 'password' => 'forged'];
     $_SERVER['REQUEST_METHOD'] = 'POST';
+    $prior_post = $_POST;
+    unset($_POST['_miab_confirm']);
+    $prior_exchanges = count($plugin->exchanges);
+    $plugin->save();
+    verify(count($plugin->exchanges) === $prior_exchanges, 'Enrollment requires confirmation of password storage');
+    $_POST = $prior_post;
     $plugin->save();
     verify(end($plugin->exchanges) === ['a@example.test', ['action' => 'mailbox_enable', 'password' => 'synthetic-session-password']],
         'Only the credential from the signed-in Roundcube session is forwarded to the local bridge');

@@ -61,6 +61,8 @@ An all-personal-folders grant follows newly created selectable personal folders.
 
 ## Stored data and credentials
 
+Use a regular mailbox for MCP access. The Roundcube session identifies the mailbox. MIAB v78 checks the same mailbox password hash during control-panel login, applies a second factor when configured, and then returns the account privileges. MIAB-MCP displays an administrator warning at enrollment and requires the user to confirm that, for an administrator mailbox, the stored password is also the control-panel password. [MIAB v78 authentication code](https://github.com/mail-in-a-box/mailinabox/blob/v78/management/auth.py#L85-L127)
+
 The main state database is `/var/lib/miab-mcp/oauth.db`. Its metadata columns are readable with database access. Encryption is applied to individual sensitive payloads.
 
 | Data | Location and representation |
