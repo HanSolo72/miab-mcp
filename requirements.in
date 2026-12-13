@@ -1,0 +1,5 @@
+mcp==2.3.0
+IMAPClient==3.1.0
+oauthlib==3.3.1
+pypdf==7.3.1
+cryptography==51.0.1

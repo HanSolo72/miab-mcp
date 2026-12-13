@@ -1,0 +1,115 @@
+.miab-mcp-settings {
+    max-width: 62rem;
+}
+
+.miab-mcp-version {
+    margin: 0 0 .5rem;
+    text-align: right;
+}
+
+.miab-mcp-section + .miab-mcp-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.miab-mcp-section h3 {
+    margin: 0 0 .75rem;
+}
+
+.miab-mcp-connections-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    column-gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.miab-mcp-connections-header h3,
+.miab-mcp-connections-header .miab-mcp-version {
+    margin: 0;
+}
+
+.miab-mcp-copy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.miab-mcp-copy input {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.miab-mcp-copy + .hint:not(:empty) {
+    margin-top: .5rem;
+}
+
+.miab-mcp-connection {
+    margin-top: .75rem;
+    padding: .875rem;
+    border: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 24%, transparent);
+    border-radius: .375rem;
+}
+
+.miab-mcp-connection h4 {
+    margin: 0 0 .5rem;
+}
+
+.miab-mcp-connection-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+    margin-bottom: .5rem;
+}
+
+.miab-mcp-connection-heading h4 {
+    margin: 0;
+}
+
+.miab-mcp-edit-name[hidden] {
+    display: none;
+}
+
+.miab-mcp-name-editor {
+    max-width: 24rem;
+    margin-bottom: .75rem;
+}
+
+.miab-mcp-history,
+.miab-mcp-folder-editor {
+    margin-top: 1rem;
+}
+
+.miab-mcp-history summary,
+.miab-mcp-folder-editor summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.miab-mcp-details,
+.miab-mcp-folders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .5rem 1rem;
+}
+
+.miab-mcp-section {
+    overflow-wrap: anywhere;
+}
+
+.miab-mcp-details dd,
+.miab-mcp-folders .form-check {
+    margin-bottom: 0;
+}
+
+.miab-mcp-section form + form {
+    margin-top: 1rem;
+}
+
+.miab-mcp-section .miab-mcp-confirm {
+    margin-block: .75rem .5rem;
+}

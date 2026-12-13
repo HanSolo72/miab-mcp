@@ -1,0 +1,4 @@
+{
+  "imap_host": "mail.example.test",
+  "signing_key": "<generated-64-character-lowercase-hex-key>"
+}

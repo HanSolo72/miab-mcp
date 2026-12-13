@@ -1,0 +1,27 @@
+[Unit]
+Description=MIAB-MCP OAuth and MCP service
+After=network-online.target dovecot.service miab-mcp.service
+Wants=miab-mcp.service
+ConditionPathExists=/etc/miab-mcp/oauth-origin
+
+[Service]
+Type=simple
+User=miab-mcp
+Group=miab-mcp
+WorkingDirectory=/opt/miab-mcp
+ExecStart=/opt/miab-mcp/.venv/bin/python -m miab_mcp.server --public
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+StateDirectory=miab-mcp
+StateDirectoryMode=0750
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
