@@ -4,6 +4,7 @@ import asyncio
 import base64
 import hashlib
 import io
+import logging
 import sqlite3
 import smtplib
 import unittest
@@ -30,7 +31,7 @@ from miab_mcp.grants import GrantStore
 from miab_mcp.oauth import PublicOAuth
 from miab_mcp.oauth_store import (
     CREATE_DRAFT_TOOL, CREATE_FOLDER_TOOL, HISTORY_LIFETIME, MOVE_TOOL, PREFIX, READ_STATUS_TOOL, READ_TOOLS, RESOURCE_METADATA,
-    PREPARE_SEND_TOOL, SEND_TOOL, SERVER_METADATA, OAuthStore, digest,
+    PREPARE_SEND_TOOL, SEND_TOOL, SERVER_METADATA, UNAPPROVED_CREDENTIAL_LIFETIME, OAuthStore, digest, now,
 )
 from miab_mcp.pdf_text import ATTACHMENT_BYTES_MAX
 from miab_mcp.server import create_app, create_management_app
@@ -84,7 +85,7 @@ class OAuthTests(unittest.IsolatedAsyncioTestCase):
         @contextmanager
         def connect(settings, account):
             if self.mailbox_passwords.get(account.username) != account.password:
-                raise IMAPClientError("Synthetic IMAP authentication failure")
+                raise IMAPClientError(f"Synthetic IMAP authentication failure for {account.password}")
             key = account.username.split("@", 1)[0]
             fake = fixtures.FakeIMAP(key, self.folders[key], self.versions[key], self.commands, self.flags[key])
             if self.parts is not None:
@@ -261,6 +262,105 @@ class OAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(registry.find("c@example.test").account_id, record.account_id)
             self.assertEqual((await self.mcp(c_access, "list_folders")).status_code, 401)
             self.assertEqual((await self.mcp(b_access, "list_folders")).status_code, 200)
+
+    @fixtures.running_app
+    async def test_last_revocation_clears_credential_and_allows_enrollment(self):
+        async with self.public_app.router.lifespan_context(self.public_app):
+            registry = MailboxRegistry(self.oauth.store, load_config(self.config).signing_key)
+            a_client, b_client = await self.register(), await self.register()
+            first = await self.connect(a_client, "a", list(READ_TOOLS))
+            last = await self.connect(a_client, "a", list(READ_TOOLS))
+            other = await self.connect(b_client, "b", list(READ_TOOLS))
+            grants = await self.connections("a")
+            with self.oauth.store.session() as db:
+                first_grant = db.execute("SELECT grant_id FROM oauth_token WHERE access_hash = ?",
+                                         (digest(first["access_token"]),)).fetchone()["grant_id"]
+            last_grant = next(grant["id"] for grant in grants if grant["id"] != first_grant)
+            initial = registry.find("a@example.test")
+
+            self.assertEqual((await self.bridge("a", action="oauth_revoke", id=first_grant)).status_code, 200)
+            self.assertEqual(registry.find("a@example.test").credential, initial.credential)
+            self.assertEqual((await self.mcp(last["access_token"], "list_folders")).status_code, 200)
+
+            self.assertEqual((await self.bridge("a", action="oauth_revoke", id=last_grant)).status_code, 200)
+            self.assertIsNone(registry.find("a@example.test").credential)
+            state = (await self.bridge("a", action="mailbox_state", drafts_folder="Drafts")).json()
+            self.assertEqual(state["status"], "not_configured")
+            self.assertTrue(state["credential_expired"])
+            self.assertEqual({grant["id"] for grant in state["connections"]}, {first_grant, last_grant})
+            self.assertEqual((await self.mcp(last["access_token"], "list_folders")).status_code, 401)
+            self.assertEqual((await self.mcp(other["access_token"], "list_folders")).status_code, 200)
+
+            self.assertEqual((await self.bridge("a", action="mailbox_enable", password="synthetic")).status_code, 200)
+            self.assertEqual(registry.find("a@example.test").account_id, initial.account_id)
+            self.assertFalse(registry.find("a@example.test").credential_expired)
+            reconnected = await self.connect(a_client, "a", list(READ_TOOLS))
+            self.assertEqual((await self.mcp(reconnected["access_token"], "list_folders")).status_code, 200)
+
+            response = await self.public.post(PREFIX + "/revoke", data={
+                "client_id": a_client["client_id"], "token": reconnected["refresh_token"],
+            })
+            self.assertEqual(response.status_code, 200)
+            self.assertIsNone(registry.find("a@example.test").credential)
+            self.assertEqual((await self.mcp(reconnected["access_token"], "list_folders")).status_code, 401)
+
+    @fixtures.running_app
+    async def test_management_startup_and_periodic_credential_expiry(self):
+        async with self.public_app.router.lifespan_context(self.public_app):
+            client = await self.register()
+            for owner in ("a", "b"):
+                await self.connect(client, owner, list(READ_TOOLS))
+            store = self.oauth.store
+            registry = MailboxRegistry(store, load_config(self.config).signing_key)
+            clock = Mock(return_value=now())
+            with store.session(write=True) as db:
+                db.execute("UPDATE oauth_grant SET expires = ? WHERE account = 'a'", (clock.return_value,))
+                db.execute("UPDATE oauth_grant SET expires = ? WHERE account = 'b'", (clock.return_value + 1,))
+            private_app = create_management_app(self.config, self.config.with_name("bridge.key"), store=store)
+            with patch("miab_mcp.oauth_store.now", clock), patch("miab_mcp.server.CREDENTIAL_SWEEP_INTERVAL", 0.01):
+                async with private_app.router.lifespan_context(private_app):
+                    self.assertIsNone(registry.find("a@example.test").credential)
+                    self.assertIsNotNone(registry.find("b@example.test").credential)
+                    clock.return_value += 1
+
+                    async def wait_for_cleanup():
+                        while registry.find("b@example.test").credential is not None:
+                            await asyncio.sleep(0.01)
+
+                    await asyncio.wait_for(wait_for_cleanup(), timeout=3)
+
+    @fixtures.running_app
+    async def test_unapproved_credential_refresh_and_password_redaction(self):
+        registry = MailboxRegistry(self.oauth.store, load_config(self.config).signing_key)
+        password = "synthetic-enrollment-canary"
+        renewal = "synthetic-renewal-canary"
+        rejected = "synthetic-rejected-canary"
+        clock = Mock(return_value=now())
+        self.mailbox_passwords["c@example.test"] = password
+        self.folders["c"] = {"INBOX": {7}}
+        self.versions["c"] = {"INBOX": 8}
+        self.flags["c"] = {}
+        self.addCleanup(logging.disable, logging.root.manager.disable)
+        logging.disable(logging.NOTSET)
+        with patch("miab_mcp.oauth_store.now", clock), patch("miab_mcp.accounts.now", clock):
+            with self.assertLogs("miab_mcp", level="INFO") as captured:
+                failed = await self.bridge("c", action="mailbox_enable", password=rejected)
+                enabled = await self.bridge("c", action="mailbox_enable", password=password)
+                clock.return_value += UNAPPROVED_CREDENTIAL_LIFETIME - 1
+                self.oauth.store.expire_credentials()
+                self.assertIsNotNone(registry.find("c@example.test").credential)
+                self.mailbox_passwords["c@example.test"] = renewal
+                refreshed = await self.bridge("c", action="mailbox_refresh", password=renewal)
+                clock.return_value += UNAPPROVED_CREDENTIAL_LIFETIME - 1
+                self.oauth.store.expire_credentials()
+                self.assertIsNotNone(registry.find("c@example.test").credential)
+                clock.return_value += 1
+                self.oauth.store.expire_credentials()
+                self.assertIsNone(registry.find("c@example.test").credential)
+            self.assertEqual(failed.json(), {"error": "imap_credentials_unavailable"})
+            self.assertEqual((enabled.status_code, refreshed.status_code), (200, 200))
+            for secret in (password, renewal, rejected):
+                self.assertNotIn(secret, "\n".join([*captured.output, failed.text, enabled.text, refreshed.text]))
 
     @fixtures.running_app
     async def test_edit_tool_permissions_on_the_same_token(self):
@@ -1088,6 +1188,7 @@ class OAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.bridge("a", action="oauth_hide", id=original)).status_code, 404)
             self.assertEqual((await self.connections("b"))[0]["id"], original)
 
+            self.assertEqual((await self.bridge("b", action="mailbox_enable", password="synthetic")).status_code, 200)
             second = await connect()
             self.assertEqual((await self.bridge("b", action="oauth_hide", id=original)).json(), {"status": "hidden"})
             self.assertEqual((await self.bridge("b", action="oauth_hide", id=original)).json(), {"status": "hidden"})

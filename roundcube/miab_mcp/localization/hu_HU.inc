@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Kérjük, erősítse meg a műveletet, és küldje be újra az űrlapot.',
     'invalid_selection' => 'Válasszon egy érvényes személyes mappát.',
     'not_configured' => 'Először állítsa be a postafiók MCP-hozzáférését a Beállításokban.',
+    'mailbox_access_expired' => 'A postafiók-hozzáférés lejárt. Újra beállíthatod az MCP-hozzáférést.',
     'mailbox_enable' => 'Állítsa be az MCP hozzáférést',
     'mailbox_enable_confirm' => 'Megengedem, hogy az MCP szolgáltatás tárolja a Roundcube bejelentkezésből származó IMAP hitelesítő adatokat a postaládámhoz.',
     'mailbox_enable_success' => 'MCP-hozzáférés beállítva ehhez a postafiókhoz.',

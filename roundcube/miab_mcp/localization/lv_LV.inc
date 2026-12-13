@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Lūdzu, apstipriniet darbību un iesniedziet veidlapu vēlreiz.',
     'invalid_selection' => 'Izvēlieties derīgu personisko mapju kopu.',
     'not_configured' => 'Vispirms sadaļā Iestatījumi iestatiet MCP piekļuvi savai pastkastei.',
+    'mailbox_access_expired' => 'Piekļuve pastkastei ir beigusies. Varat atkārtoti iestatīt MCP piekļuvi.',
     'mailbox_enable' => 'Iestatiet MCP piekļuvi',
     'mailbox_enable_confirm' => 'Es atļauju MCP pakalpojumam saglabāt IMAP akreditācijas datus no šīs Roundcube pierakstīšanās manai pastkastei.',
     'mailbox_enable_success' => 'Šai pastkastei ir iestatīta MCP piekļuve.',

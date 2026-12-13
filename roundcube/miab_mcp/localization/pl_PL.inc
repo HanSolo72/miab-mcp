@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Proszę potwierdzić akcję i ponownie przesłać formularz.',
     'invalid_selection' => 'Wybierz prawidłowy zestaw folderów osobistych.',
     'not_configured' => 'Najpierw skonfiguruj dostęp MCP do swojej skrzynki pocztowej w Ustawieniach.',
+    'mailbox_access_expired' => 'Dostęp do skrzynki pocztowej wygasł. Możesz ponownie skonfigurować dostęp MCP.',
     'mailbox_enable' => 'Skonfiguruj dostęp MCP',
     'mailbox_enable_confirm' => 'Zezwalam usłudze MCP na przechowywanie danych uwierzytelniających IMAP z tego logowania Roundcube dla mojej skrzynki pocztowej.',
     'mailbox_enable_success' => 'Dostęp MCP skonfigurowany dla tej skrzynki pocztowej.',

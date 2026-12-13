@@ -10,7 +10,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from .oauth_store import OAuthStore, random_token
+from .oauth_store import OAuthStore, UNAPPROVED_CREDENTIAL_LIFETIME, now, random_token
 from .settings import Account, HOSTNAME
 
 
@@ -30,6 +30,7 @@ class MailboxRecord:
     revision: int = 0
     roundcube_drafts_folder: str | None = None
     roundcube_sent_folder: str | None = None
+    credential_expired: bool = False
 
     def account(self, password: str = "") -> Account:
         return Account(
@@ -64,15 +65,18 @@ class MailboxRegistry:
         with self.store.session(write=True) as db:
             for account in accounts:
                 db.execute("""
-                    INSERT INTO mailbox_account(identity, account_id, username, credential) VALUES (?, ?, ?, ?)
+                    INSERT INTO mailbox_account(identity, account_id, username, credential, credential_setup_expires)
+                    VALUES (?, ?, ?, ?, ?)
                     ON CONFLICT DO NOTHING
                 """, (identity_key(account.username), account.account_id, account.username,
-                      self.seal(account.account_id, account.username, account.password)))
+                      self.seal(account.account_id, account.username, account.password),
+                      now() + UNAPPROVED_CREDENTIAL_LIFETIME))
 
     def find(self, identity: str) -> MailboxRecord | None:
         with self.store.session() as db:
             row = db.execute("""
-                SELECT account_id, username, credential, revision, roundcube_drafts_folder, roundcube_sent_folder
+                SELECT account_id, username, credential, revision, roundcube_drafts_folder, roundcube_sent_folder,
+                    credential_expired
                 FROM mailbox_account WHERE identity = ?
             """, (identity_key(identity),)).fetchone()
         return MailboxRecord(**dict(row)) if row is not None else None
@@ -84,17 +88,21 @@ class MailboxRegistry:
     def save(self, record: MailboxRecord, password: str, *, initial: bool) -> bool:
         identity = identity_key(record.username)
         credential = self.seal(record.account_id, record.username, password)
+        deadline = now() + UNAPPROVED_CREDENTIAL_LIFETIME
         with self.store.session(write=True) as db:
             if initial:
                 updated = db.execute("""
-                    INSERT INTO mailbox_account(identity, account_id, username, credential) VALUES (?, ?, ?, ?)
+                    INSERT INTO mailbox_account(identity, account_id, username, credential, credential_setup_expires)
+                    VALUES (?, ?, ?, ?, ?)
                     ON CONFLICT DO NOTHING
-                """, (identity, record.account_id, record.username, credential))
+                """, (identity, record.account_id, record.username, credential, deadline))
             else:
                 updated = db.execute("""
-                    UPDATE mailbox_account SET credential = ?, revision = revision + 1
+                    UPDATE mailbox_account SET credential = ?, revision = revision + 1, credential_expired = 0,
+                        credential_setup_expires = CASE
+                            WHEN credential IS NULL OR credential_setup_expires IS NOT NULL THEN ? END
                     WHERE identity = ? AND account_id = ? AND revision = ?
-                """, (credential, identity, record.account_id, record.revision))
+                """, (credential, deadline, identity, record.account_id, record.revision))
             if updated.rowcount != 1:
                 return False
             if record.credential is None:
@@ -117,8 +125,10 @@ class MailboxRegistry:
 
     def disable(self, record: MailboxRecord) -> bool:
         with self.store.session(write=True) as db:
+            db.execute("PRAGMA secure_delete = ON")
             updated = db.execute("""
-                UPDATE mailbox_account SET credential = NULL, revision = revision + 1
+                UPDATE mailbox_account SET credential = NULL, revision = revision + 1,
+                    credential_setup_expires = NULL, credential_expired = 0
                 WHERE account_id = ? AND revision = ? AND credential IS NOT NULL
             """, (record.account_id, record.revision))
             if updated.rowcount != 1:

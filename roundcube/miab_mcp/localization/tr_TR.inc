@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Lütfen işlemi onaylayın ve formu tekrar gönderin.',
     'invalid_selection' => 'Geçerli bir kişisel klasör kümesi seçin.',
     'not_configured' => 'Önce Ayarlar\'da posta kutunuz için MCP erişimini ayarlayın.',
+    'mailbox_access_expired' => 'Posta kutusu erişiminin süresi doldu. MCP erişimini yeniden ayarlayabilirsiniz.',
     'mailbox_enable' => 'MCP erişimini ayarlama',
     'mailbox_enable_confirm' => 'MCP hizmetinin, bu Roundcube oturum açma işlemindeki IMAP kimlik bilgilerini posta kutum için saklamasına izin veriyorum.',
     'mailbox_enable_success' => 'Bu posta kutusu için MCP erişimi ayarlandı.',

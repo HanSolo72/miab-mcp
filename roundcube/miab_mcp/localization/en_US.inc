@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Please confirm the action and submit the form again.',
     'invalid_selection' => 'Choose a valid set of personal folders.',
     'not_configured' => 'Set up MCP access for your mailbox in Settings first.',
+    'mailbox_access_expired' => 'Mailbox access has expired. You can set up MCP access again.',
     'mailbox_enable' => 'Set up MCP access',
     'mailbox_enable_confirm' => 'I allow the MCP service to store the IMAP credential from this Roundcube sign-in for my mailbox.',
     'mailbox_enable_success' => 'MCP access set up for this mailbox.',

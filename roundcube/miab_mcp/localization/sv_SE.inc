@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Bekräfta åtgärden och skicka in formuläret igen.',
     'invalid_selection' => 'Välj en giltig uppsättning personliga mappar.',
     'not_configured' => 'Ställ in MCP-åtkomst för din brevlåda i Inställningar först.',
+    'mailbox_access_expired' => 'Åtkomsten till brevlådan har upphört. Du kan konfigurera MCP-åtkomsten igen.',
     'mailbox_enable' => 'Ställ in MCP-åtkomst',
     'mailbox_enable_confirm' => 'Jag tillåter att MCP-tjänsten lagrar IMAP-uppgifterna från denna Roundcube-inloggning för min postlåda.',
     'mailbox_enable_success' => 'MCP-åtkomst har ställts in för den här postlådan.',

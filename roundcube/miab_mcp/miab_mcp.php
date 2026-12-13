@@ -199,7 +199,9 @@ class miab_mcp extends rcube_plugin
             return html::div('formcontent', $content . $version_label . html::p('hint', $this->label('unavailable')));
         }
         if ($state['status'] === 'not_configured') {
-            $content .= $version_label . html::p('hint', $this->label('not_configured'));
+            $content .= $version_label . html::p('hint', $this->label(
+                !empty($state['credential_expired']) ? 'mailbox_access_expired' : 'not_configured'
+            ));
             $content .= $this->form('mailbox_enable', 'mailbox_enable', 'mailbox_enable_confirm', '');
             return html::div('formcontent miab-mcp-settings', $content);
         }

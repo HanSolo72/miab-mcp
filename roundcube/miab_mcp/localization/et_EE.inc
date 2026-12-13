@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Kinnitage toiming ja esitage vorm uuesti.',
     'invalid_selection' => 'Valige kehtiv isiklike kaustade komplekt.',
     'not_configured' => 'Seadistage esmalt seadetes oma postkastile MCP-juurdepääs.',
+    'mailbox_access_expired' => 'Juurdepääs postkastile on aegunud. Saad MCP juurdepääsu uuesti seadistada.',
     'mailbox_enable' => 'Seadistage MCP-juurdepääs',
     'mailbox_enable_confirm' => 'Luban MCP-teenusel selle Roundcube\'i sisselogimise IMAP-mandaadi minu postkasti jaoks salvestada.',
     'mailbox_enable_success' => 'Selle postkasti jaoks on seadistatud MCP-juurdepääs.',

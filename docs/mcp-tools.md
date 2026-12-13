@@ -6,6 +6,8 @@ This reference describes MIAB-MCP 1.0.0. The initialization response reports the
 
 The connected mailbox is determined by the OAuth grant. The tool arguments work within that mailbox. Each connection has its own folder and tool selection. Roundcube offers the four read tools enabled at approval and the write tools switched off. `tools/list` shows the tools granted to the calling connection. Clients that cache the list may need to refresh it after a permissions change.
 
+After the last connection expires or is revoked, set up mailbox access in Roundcube again before approving a new connection.
+
 | Tool | Purpose | Effect |
 | --- | --- | --- |
 | `list_folders` | List granted folders and their counts | Read |

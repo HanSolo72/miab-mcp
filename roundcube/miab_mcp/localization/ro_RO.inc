@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Vă rugăm să confirmați acțiunea și să trimiteți din nou formularul.',
     'invalid_selection' => 'Alegeți un set valid de dosare personale.',
     'not_configured' => 'Configurați mai întâi accesul MCP pentru căsuța poștală din Setări.',
+    'mailbox_access_expired' => 'Accesul la căsuța poștală a expirat. Poți configura din nou accesul MCP.',
     'mailbox_enable' => 'Configurați accesul MCP',
     'mailbox_enable_confirm' => 'Permit serviciului MCP să stocheze acreditările IMAP de la această conectare Roundcube pentru căsuța mea poștală.',
     'mailbox_enable_success' => 'Accesul MCP a fost configurat pentru această cutie poștală.',

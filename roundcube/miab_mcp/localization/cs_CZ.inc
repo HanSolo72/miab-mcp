@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Potvrďte akci a odešlete formulář znovu.',
     'invalid_selection' => 'Vyberte platnou sadu osobních složek.',
     'not_configured' => 'Nejprve v Nastavení nastavte přístup MCP pro svou poštovní schránku.',
+    'mailbox_access_expired' => 'Platnost přístupu ke schránce vypršela. Přístup MCP můžete nastavit znovu.',
     'mailbox_enable' => 'Nastavte přístup MCP',
     'mailbox_enable_confirm' => 'Povoluji službě MCP ukládat přihlašovací údaje IMAP z tohoto přihlášení k Roundcube pro mou poštovní schránku.',
     'mailbox_enable_success' => 'Pro tuto poštovní schránku je nastaven přístup MCP.',

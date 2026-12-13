@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Bekræft venligst handlingen og indsend formularen igen.',
     'invalid_selection' => 'Vælg et gyldigt sæt personlige mapper.',
     'not_configured' => 'Konfigurer MCP-adgang til din postkasse i Indstillinger først.',
+    'mailbox_access_expired' => 'Adgangen til postkassen er udløbet. Du kan konfigurere MCP-adgang igen.',
     'mailbox_enable' => 'Konfigurer MCP-adgang',
     'mailbox_enable_confirm' => 'Jeg tillader MCP-tjenesten at gemme IMAP-legitimationsoplysningerne fra dette Roundcube-logon til min postkasse.',
     'mailbox_enable_success' => 'MCP-adgang er konfigureret til denne postkasse.',

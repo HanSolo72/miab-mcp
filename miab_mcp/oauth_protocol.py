@@ -11,7 +11,7 @@ from urllib.parse import unquote_plus, urlsplit
 
 from oauthlib.oauth2 import RequestValidator, WebApplicationServer
 
-from .oauth_store import ACCESS_LIFETIME, RESOURCE_SCOPES, SCOPE, digest, now, random_token
+from .oauth_store import ACCESS_LIFETIME, RESOURCE_SCOPES, SCOPE, OAuthStore, digest, now, random_token
 
 
 AUTH_METHODS = ("none", "client_secret_basic", "client_secret_post")
@@ -173,11 +173,14 @@ class OAuthValidator(RequestValidator):
 
     def revoke_token(self, token, token_type_hint, request, *args, **kwargs):
         secret_hash = digest(token)
-        self.db.execute("""
+        revoked = self.db.execute("""
             UPDATE oauth_grant SET revoked = 1 WHERE client = ? AND resource = ? AND id IN (
                 SELECT grant_id FROM oauth_token WHERE access_hash = ? OR refresh_hash = ?
             )
-        """, (request.client.client_id, self.resource, secret_hash, secret_hash))
+            RETURNING account
+        """, (request.client.client_id, self.resource, secret_hash, secret_hash)).fetchall()
+        for row in revoked:
+            OAuthStore.clear_inactive_credentials(self.db, row["account"])
 
 
 def protocol(db, resource: str) -> WebApplicationServer:

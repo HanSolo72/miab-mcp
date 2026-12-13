@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Por favor, confirme a ação e envie novamente o formulário.',
     'invalid_selection' => 'Escolha um conjunto válido de pastas pessoais.',
     'not_configured' => 'Configure primeiro o acesso MCP à sua caixa de correio em Definições.',
+    'mailbox_access_expired' => 'O acesso à caixa de correio expirou. Pode voltar a configurar o acesso MCP.',
     'mailbox_enable' => 'Configurar o acesso ao MCP',
     'mailbox_enable_confirm' => 'Permito que o serviço MCP armazene a credencial IMAP deste login Roundcube para a minha caixa de correio.',
     'mailbox_enable_success' => 'Acesso MCP configurado para esta caixa de correio.',

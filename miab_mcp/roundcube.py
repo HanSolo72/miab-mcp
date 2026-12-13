@@ -123,6 +123,9 @@ class RoundcubeBridge:
                 return response({"status": "disabled"})
             return response({"error": "oauth_unavailable"}, 404)
         record = self.accounts.find(identity)
+        if record is not None and record.credential is not None:
+            self.oauth.store.expire_credentials(record.account_id)
+            record = self.accounts.find(identity)
         if action in ("mailbox_state", "mailbox_sync_drafts", "mailbox_sync_special_folders"):
             fields = set(payload) - {"action"}
             if fields not in ({"drafts_folder"}, {"drafts_folder", "sent_folder"}) or any(
@@ -142,7 +145,10 @@ class RoundcubeBridge:
             if payload is not None:
                 return response({"error": "not_configured"}, 404)
             connections = self.oauth.store.connections(record.account()) if record is not None else []
-            return response({"status": "not_configured", "oauth_endpoint": self.oauth.resource, "connections": connections})
+            return response({
+                "status": "not_configured", "oauth_endpoint": self.oauth.resource, "connections": connections,
+                "credential_expired": bool(record and record.credential_expired),
+            })
         account = self.accounts.unlock(record)
         if payload is None:
             with self.oauth.store.session() as db:

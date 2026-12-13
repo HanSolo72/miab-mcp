@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Vahvista toimenpide ja lähetä lomake uudelleen.',
     'invalid_selection' => 'Valitse kelvollinen joukko henkilökohtaisia kansioita.',
     'not_configured' => 'Määritä ensin postilaatikkosi MCP-käyttö Asetuksissa.',
+    'mailbox_access_expired' => 'Postilaatikon käyttöoikeus on vanhentunut. Voit määrittää MCP-käyttöoikeuden uudelleen.',
     'mailbox_enable' => 'Määritä MCP-käyttö',
     'mailbox_enable_confirm' => 'Sallin MCP-palvelun tallentaa tämän Roundcube-sisäänkirjautumisen IMAP-tunnistetiedot postilaatikkooni.',
     'mailbox_enable_success' => 'MCP-käyttö on määritetty tälle postilaatikolle.',

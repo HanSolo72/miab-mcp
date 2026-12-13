@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Bestätige die Aktion und sende das Formular erneut ab.',
     'invalid_selection' => 'Wähle gültige eigene Ordner aus.',
     'not_configured' => 'Richte zuerst in den Einstellungen den MCP-Zugriff für dein Postfach ein.',
+    'mailbox_access_expired' => 'Der Postfachzugang ist abgelaufen. Du kannst den MCP-Zugriff hier erneut einrichten.',
     'mailbox_enable' => 'MCP-Zugriff einrichten',
     'mailbox_enable_confirm' => 'Ich erlaube dem MCP-Dienst, den IMAP-Zugang dieser Roundcube-Anmeldung für mein Postfach zu speichern.',
     'mailbox_enable_success' => 'MCP-Zugriff für dieses Postfach eingerichtet.',

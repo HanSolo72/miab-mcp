@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Potvrďte akciu a odošlite formulár znova.',
     'invalid_selection' => 'Vyberte platnú sadu osobných priečinkov.',
     'not_configured' => 'Najprv nastavte prístup MCP pre svoju poštovú schránku v Nastaveniach.',
+    'mailbox_access_expired' => 'Platnosť prístupu k poštovej schránke vypršala. Prístup MCP môžete nastaviť znova.',
     'mailbox_enable' => 'Nastavte prístup MCP',
     'mailbox_enable_confirm' => 'Povoľujem službe MCP ukladať poverenia IMAP z tohto prihlasovacieho mena Roundcube pre moju poštovú schránku.',
     'mailbox_enable_success' => 'Pre túto poštovú schránku je nastavený prístup MCP.',

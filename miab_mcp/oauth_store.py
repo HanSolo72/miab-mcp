@@ -38,6 +38,7 @@ TOOLS = (*READ_TOOLS, *WRITE_SCOPES)
 ACCESS_LIFETIME = 900
 GRANT_LIFETIME = 30 * 24 * 3600
 HISTORY_LIFETIME = 30 * 24 * 3600
+UNAPPROVED_CREDENTIAL_LIFETIME = 24 * 3600
 
 
 SCHEMA = """
@@ -136,6 +137,17 @@ class OAuthStore:
             for name in ("roundcube_drafts_folder", "roundcube_sent_folder"):
                 if name not in account_columns:
                     db.execute(f"ALTER TABLE mailbox_account ADD COLUMN {name} TEXT")
+            if "credential_setup_expires" not in account_columns:
+                db.execute("ALTER TABLE mailbox_account ADD COLUMN credential_setup_expires INTEGER")
+                db.execute("""
+                    UPDATE mailbox_account SET credential_setup_expires = ?
+                    WHERE credential IS NOT NULL AND NOT EXISTS (
+                        SELECT 1 FROM oauth_grant
+                        WHERE account = mailbox_account.account_id AND username = mailbox_account.username
+                    )
+                """, (now() + UNAPPROVED_CREDENTIAL_LIFETIME,))
+            if "credential_expired" not in account_columns:
+                db.execute("ALTER TABLE mailbox_account ADD COLUMN credential_expired INTEGER NOT NULL DEFAULT 0")
 
     @contextmanager
     def session(self, *, write: bool = False):
@@ -167,7 +179,30 @@ class OAuthStore:
     def mailbox_enabled(db, account) -> bool:
         return db.execute("""
             SELECT 1 FROM mailbox_account WHERE account_id = ? AND username = ? AND credential IS NOT NULL
-        """, (account.account_id, account.username)).fetchone() is not None
+            AND (credential_setup_expires > ? OR EXISTS (
+                SELECT 1 FROM oauth_grant WHERE account = mailbox_account.account_id
+                AND username = mailbox_account.username AND revoked = 0 AND expires > ?
+            ))
+        """, (account.account_id, account.username, now(), now())).fetchone() is not None
+
+    @staticmethod
+    def clear_inactive_credentials(db, account_id: str | None = None) -> None:
+        clock = now()
+        db.execute("PRAGMA secure_delete = ON")
+        db.execute("""
+            UPDATE mailbox_account SET credential = NULL, credential_setup_expires = NULL,
+                credential_expired = 1, revision = revision + 1
+            WHERE credential IS NOT NULL AND (? IS NULL OR account_id = ?)
+            AND (credential_setup_expires IS NULL OR credential_setup_expires <= ?)
+            AND NOT EXISTS (
+                SELECT 1 FROM oauth_grant WHERE account = mailbox_account.account_id
+                AND username = mailbox_account.username AND revoked = 0 AND expires > ?
+            )
+        """, (account_id, account_id, clock, clock))
+
+    def expire_credentials(self, account_id: str | None = None) -> None:
+        with self.session(write=True) as db:
+            self.clear_inactive_credentials(db, account_id)
 
     def save_defaults(self, account, folders) -> None:
         with self.session(write=True) as db:
@@ -277,7 +312,10 @@ class OAuthStore:
                 "UPDATE oauth_grant SET revoked = 1 WHERE id = ? AND account = ? AND username = ?",
                 (grant_id, account.account_id, account.username),
             )
-            return result.rowcount == 1
+            if result.rowcount != 1:
+                return False
+            self.clear_inactive_credentials(db, account.account_id)
+            return True
 
     def record_use(self, grant: str) -> None:
         with self.session(write=True) as db:

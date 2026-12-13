@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Bevestig de actie en verzend het formulier opnieuw.',
     'invalid_selection' => 'Kies een geldige set persoonlijke mappen.',
     'not_configured' => 'Stel eerst MCP-toegang voor uw mailbox in via Instellingen.',
+    'mailbox_access_expired' => 'De toegang tot de mailbox is verlopen. Je kunt MCP-toegang opnieuw instellen.',
     'mailbox_enable' => 'MCP-toegang instellen',
     'mailbox_enable_confirm' => 'Ik sta toe dat de MCP-service de IMAP-referentie van deze Roundcube-aanmelding voor mijn mailbox opslaat.',
     'mailbox_enable_success' => 'MCP-toegang ingesteld voor dit postvak.',

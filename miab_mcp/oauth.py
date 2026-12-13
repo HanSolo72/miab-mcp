@@ -306,6 +306,10 @@ class PublicOAuth:
                 redirect = headers.get("Location")
                 if status != 302 or not redirect:
                     raise ConsentError("oauth_expired", 400)
+                db.execute("""
+                    UPDATE mailbox_account SET credential_setup_expires = NULL
+                    WHERE account_id = ? AND username = ? AND credential_setup_expires IS NOT NULL
+                """, (account.account_id, account.username))
             else:
                 redirect = add_params_to_uri(params["redirect_uri"], {"error": "access_denied"})
                 if "state" in params:

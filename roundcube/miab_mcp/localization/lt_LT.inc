@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Patvirtinkite veiksmą ir dar kartą pateikite formą.',
     'invalid_selection' => 'Pasirinkite tinkamą asmeninių aplankų rinkinį.',
     'not_configured' => 'Pirmiausia nustatymuose nustatykite MCP prieigą prie pašto dėžutės.',
+    'mailbox_access_expired' => 'Prieiga prie pašto dėžutės nebegalioja. Galite iš naujo nustatyti MCP prieigą.',
     'mailbox_enable' => 'Nustatykite MCP prieigą',
     'mailbox_enable_confirm' => 'Leidžiu MCP paslaugai saugoti IMAP kredencialus iš šio „Roundcube“ prisijungimo mano pašto dėžutėje.',
     'mailbox_enable_success' => 'MCP prieiga nustatyta šiai pašto dėžutei.',

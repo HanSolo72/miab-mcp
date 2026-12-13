@@ -14,6 +14,7 @@ import sqlite3
 import threading
 import time
 from collections import defaultdict, deque
+from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from email import policy
@@ -54,6 +55,7 @@ from .submission import PreparedSends, submit_mail
 TOKEN = re.compile(r"Bearer ([A-Za-z0-9_-]{43})", re.IGNORECASE | re.ASCII)
 LOG = logging.getLogger("miab_mcp")
 CURSOR_LIFETIME = 15 * 60
+CREDENTIAL_SWEEP_INTERVAL = 60
 LEGACY_GRANTS = Path("/var/lib/miab-mcp/grants.db")
 BRIDGE_KEY = Path("/etc/miab-mcp/roundcube.key")
 VERSION_PATH = Path(__file__).resolve().parents[1] / "roundcube/miab_mcp/VERSION"
@@ -531,9 +533,35 @@ def create_app(
     return sdk_app
 
 
-def create_management_app(config_path: Path, key: Path, connect=Mailbox.connect, *, oauth=None):
+def create_management_app(config_path: Path, key: Path, connect=Mailbox.connect, *, oauth=None, store=None):
     bridge = RoundcubeBridge(config_path, key, connect, oauth=oauth)
-    return Starlette(routes=[Route(ROUNDCUBE_PATH, bridge.handle, methods=["GET", "POST"])])
+    credential_store = oauth.store if oauth is not None else store
+
+    async def sweep_credentials():
+        try:
+            await anyio.to_thread.run_sync(credential_store.expire_credentials)
+        except sqlite3.Error:
+            LOG.error("Mailbox credential cleanup failed and will be retried.")
+
+    async def periodic_sweep():
+        while True:
+            await anyio.sleep(CREDENTIAL_SWEEP_INTERVAL)
+            await sweep_credentials()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        if credential_store is None:
+            yield
+            return
+        await sweep_credentials()
+        async with anyio.create_task_group() as tasks:
+            tasks.start_soon(periodic_sweep)
+            try:
+                yield
+            finally:
+                tasks.cancel_scope.cancel()
+
+    return Starlette(routes=[Route(ROUNDCUBE_PATH, bridge.handle, methods=["GET", "POST"])], lifespan=lifespan)
 
 
 def main() -> None:
@@ -546,12 +574,15 @@ def main() -> None:
         app = create_app(DEFAULT_CONFIG, public_oauth=PublicOAuth(read_origin(), OAuthStore(DATABASE)))
     else:
         oauth = None
+        store = None
         if ORIGIN_FILE.exists():
             store = OAuthStore(DATABASE)
             legacy = GrantStore(LEGACY_GRANTS) if LEGACY_GRANTS.exists() else None
             store.migrate_defaults(settings.accounts, legacy)
             oauth = PublicOAuth(read_origin(), store)
-        app = create_management_app(DEFAULT_CONFIG, BRIDGE_KEY, oauth=oauth)
+        elif DATABASE.exists():
+            store = OAuthStore(DATABASE)
+        app = create_management_app(DEFAULT_CONFIG, BRIDGE_KEY, oauth=oauth, store=store)
     uvicorn.run(
         app,
         host="127.0.0.1",

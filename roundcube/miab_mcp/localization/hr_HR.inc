@@ -48,6 +48,7 @@ $labels = [
     'confirm_required' => 'Molimo potvrdite radnju i ponovno pošaljite obrazac.',
     'invalid_selection' => 'Odaberite važeći skup osobnih mapa.',
     'not_configured' => 'Najprije postavite MCP pristup svom poštanskom sandučiću u Postavkama.',
+    'mailbox_access_expired' => 'Pristup poštanskom sandučiću je istekao. Možete ponovno postaviti MCP pristup.',
     'mailbox_enable' => 'Postavite MCP pristup',
     'mailbox_enable_confirm' => 'Dopuštam MCP usluzi da pohrani IMAP vjerodajnicu iz ove Roundcube prijave za moj poštanski sandučić.',
     'mailbox_enable_success' => 'MCP pristup postavljen za ovaj poštanski sandučić.',
