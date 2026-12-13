@@ -1,6 +1,6 @@
 # MCP tool reference
 
-This reference describes MIAB-MCP 1.0.0. The initialization response reports the installed MIAB-MCP version in `serverInfo.version`. The connector uses the HTTPS MCP URL displayed under **Settings → MCP access** in Roundcube. [Setup and test guide](../OAUTH.md)
+This reference describes MIAB-MCP 1.0.1. The initialization response reports the installed MIAB-MCP version in `serverInfo.version`. The connector uses the HTTPS MCP URL displayed under **Settings → MCP access** in Roundcube. [Setup and test guide](../OAUTH.md)
 
 ## Permissions and tool discovery
 

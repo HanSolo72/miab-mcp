@@ -1,29 +1,31 @@
-# Upgrade and test MIAB-MCP 1.0.0
+# Upgrade and test MIAB-MCP 1.0.1
 
 This guide targets MIAB v78 with Roundcube 1.6.20 and Dovecot 2.3.16. For a first installation, follow the [installation guide](INSTALL.md).
 
 <a id="upgrade"></a>
 
-## Upgrade to 1.0.0
+## Upgrade to 1.0.1
 
 Before upgrading, keep a backup of the current application, configuration and OAuth database. The [backup requirements](docs/architecture.md#stored-data-and-credentials) describe which files belong together.
 
-Download `miab-mcp-1.0.0.tar.gz` and its matching `.sha256` file from the [release](https://github.com/HanSolo72/miab-mcp/releases/tag/v1.0.0) to `/root` on the MIAB server. Run the entire block as `root`.
+Place `miab-mcp-1.0.1.tar.gz` and its matching `.sha256` file in `/root` on the MIAB server. Run the entire block as `root`.
 
 ~~~bash
 mkdir -p -m 700 /root/miab-mcp-upload &&
 cd /root &&
-sed 's/\r$//' miab-mcp-1.0.0.tar.gz.sha256 | sha256sum -c - &&
+sed 's/\r$//' miab-mcp-1.0.1.tar.gz.sha256 | sha256sum -c - &&
 cd /root/miab-mcp-upload &&
-tar -xzf /root/miab-mcp-1.0.0.tar.gz &&
-cd miab-mcp-1.0.0 &&
+tar -xzf /root/miab-mcp-1.0.1.tar.gz &&
+cd miab-mcp-1.0.1 &&
 systemctl stop miab-mcp-oauth.service miab-mcp.service &&
 bash install.sh &&
 bash /opt/miab-mcp/roundcube.sh enable &&
 bash /opt/miab-mcp/oauth.sh enable
 ~~~
 
-The installer prints `Installed MIAB-MCP v1.0.0.`. Successful HTTPS activation prints `HTTPS check passed for MCP and both OAuth metadata routes.` followed by `MCP URL:`. The public URL stays the same. The upgrade preserves mailbox IDs, OAuth connections, folder access, revocations and history. Existing connections keep their approved tools.
+The installer prints `Installed MIAB-MCP v1.0.1.`. Successful HTTPS activation prints `HTTPS check passed for MCP and both OAuth metadata routes.` followed by `MCP URL:`. The public URL stays the same. The upgrade preserves mailbox IDs, OAuth connections, folder access, revocations and history. Existing connections keep their approved tools.
+
+Starting with 1.0.1, the service removes stored mailbox passwords after the last active connection is revoked or expires. Mailboxes set up without an approved client have an initial 24-hour period. The upgrade starts that period at migration for existing mailboxes without a recorded approval. If Roundcube reports that access has expired, set up mailbox access again before approving a new connection.
 
 ### Remove legacy plaintext accounts
 
@@ -40,7 +42,7 @@ The legacy `token_digest` still maps file-based accounts to folder defaults and 
 
 ## Verify the language and installed version
 
-1. Switch Roundcube to Georgian under **Settings → User Interface → Language** and save. Open **Settings → MCP access**. The menu entry should read `MCP წვდომა`. The page shows `MIAB-MCP v1.0.0` to the right of the OAuth connections heading.
+1. Switch Roundcube to Georgian under **Settings → User Interface → Language** and save. Open **Settings → MCP access**. The menu entry should read `MCP წვდომა`. The page shows `MIAB-MCP v1.0.1` to the right of the OAuth connections heading.
 2. Repeat the switch with French and German. Check for `Accès MCP` and `MCP-Zugriff`.
 3. Switch to Russian. Check for `Доступ MCP` and Cyrillic tool labels and switches. Spanish and Italian are also available.
 

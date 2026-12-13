@@ -1,29 +1,31 @@
-# MIAB-MCP 1.0.0 aktualisieren und testen
+# MIAB-MCP 1.0.1 aktualisieren und testen
 
 Die Anleitung gilt für MIAB v78 mit Roundcube 1.6.20 und Dovecot 2.3.16. Für eine Erstinstallation nutze die [Installationsanleitung](INSTALL.de.md).
 
 <a id="upgrade"></a>
 
-## Auf 1.0.0 aktualisieren
+## Auf 1.0.1 aktualisieren
 
 Sichere vor dem Upgrade die aktuelle Programminstallation, Konfiguration und OAuth-Datenbank. Die [Hinweise zur Sicherung](docs/architecture.md#stored-data-and-credentials) beschreiben, welche Dateien zusammengehören.
 
-Lade `miab-mcp-1.0.0.tar.gz` und die zugehörige `.sha256`-Datei aus dem [Release](https://github.com/HanSolo72/miab-mcp/releases/tag/v1.0.0) nach `/root` auf der MIAB-Box. Führe diesen Block in der SSH-Konsole als `root` aus.
+Lege `miab-mcp-1.0.1.tar.gz` und die zugehörige `.sha256`-Datei in `/root` auf der MIAB-Box ab. Führe diesen Block in der SSH-Konsole als `root` aus.
 
 ~~~bash
 mkdir -p -m 700 /root/miab-mcp-upload &&
 cd /root &&
-sed 's/\r$//' miab-mcp-1.0.0.tar.gz.sha256 | sha256sum -c - &&
+sed 's/\r$//' miab-mcp-1.0.1.tar.gz.sha256 | sha256sum -c - &&
 cd /root/miab-mcp-upload &&
-tar -xzf /root/miab-mcp-1.0.0.tar.gz &&
-cd miab-mcp-1.0.0 &&
+tar -xzf /root/miab-mcp-1.0.1.tar.gz &&
+cd miab-mcp-1.0.1 &&
 systemctl stop miab-mcp-oauth.service miab-mcp.service &&
 bash install.sh &&
 bash /opt/miab-mcp/roundcube.sh enable &&
 bash /opt/miab-mcp/oauth.sh enable
 ~~~
 
-Die Installation meldet `Installed MIAB-MCP v1.0.0.`. Nach erfolgreicher HTTPS-Aktivierung erscheinen `HTTPS check passed for MCP and both OAuth metadata routes.` und `MCP URL:`. Die öffentliche URL bleibt dieselbe. Das Upgrade übernimmt die bisherigen Postfach-IDs, OAuth-Verbindungen, Ordnerfreigaben, Widerrufe und Verlaufseinträge. Vorhandene Verbindungen behalten ihre Tool-Freigaben.
+Die Installation meldet `Installed MIAB-MCP v1.0.1.`. Nach erfolgreicher HTTPS-Aktivierung erscheinen `HTTPS check passed for MCP and both OAuth metadata routes.` und `MCP URL:`. Die öffentliche URL bleibt dieselbe. Das Upgrade übernimmt die bisherigen Postfach-IDs, OAuth-Verbindungen, Ordnerfreigaben, Widerrufe und Verlaufseinträge. Vorhandene Verbindungen behalten ihre Tool-Freigaben.
+
+Ab 1.0.1 löscht der Dienst das gespeicherte Postfachpasswort, sobald die letzte aktive Verbindung widerrufen wird oder abläuft. Eingerichtete Postfächer ohne genehmigten Client haben eine Frist von 24 Stunden. Für bestehende Postfächer ohne erfasste Freigabe beginnt die Frist bei der Migration. Meldet Roundcube einen abgelaufenen Zugang, richte den Postfachzugriff erneut ein und genehmige dann eine neue Verbindung.
 
 ### Alte Klartextkonten entfernen
 
@@ -40,7 +42,7 @@ Bei der Migration ordnet `token_digest` alten dateibasierten Konten ihre Ordnerf
 
 ## Sprache und installierte Version prüfen
 
-1. Stelle Roundcube unter **Einstellungen → Benutzeroberfläche → Sprache** auf Georgisch und speichere. Öffne **Einstellungen → MCP-Zugriff**. Der Menüpunkt sollte `MCP წვდომა` lauten. Auf der Seite steht über den Verbindungen `MIAB-MCP v1.0.0`.
+1. Stelle Roundcube unter **Einstellungen → Benutzeroberfläche → Sprache** auf Georgisch und speichere. Öffne **Einstellungen → MCP-Zugriff**. Der Menüpunkt sollte `MCP წვდომა` lauten. Auf der Seite steht über den Verbindungen `MIAB-MCP v1.0.1`.
 2. Wiederhole den Wechsel mit Französisch und Deutsch. Prüfe `Accès MCP` und `MCP-Zugriff`.
 3. Wechsle auf Russisch. Prüfe den Menüpunkt `Доступ MCP` sowie die kyrillischen Tool-Bezeichnungen und Schaltertexte. Spanisch und Italienisch stehen ebenfalls zur Verfügung.
 

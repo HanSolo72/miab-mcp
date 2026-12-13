@@ -1,4 +1,15 @@
-# MIAB-MCP 1.0.0
+# MIAB-MCP release notes
+
+## 1.0.1
+
+- The service clears a saved mailbox password when the last active connection is revoked or expires. Mailbox setup without an approved connection expires after 24 hours. Updating the password during initial setup restarts that period. Set up MCP access again in Roundcube to approve a new connection after cleanup.
+- The additive SQLite migration starts the initial 24-hour period for existing mailboxes without a recorded approval. Active connections retain their mailbox access and permissions.
+- Roundcube explains password storage, administrator credentials and the risk of granting both read and send access. The uninstaller warns that recovery backups can include both the encrypted database and its decryption key.
+- Operators can verify and remove plaintext account entries with `scrub-legacy-accounts`. Both systemd services have additional hardening. The repository includes Python and Node CI checks.
+
+[Upgrade and rollback guide](OAUTH.md#upgrade) · [Security policy](SECURITY.md)
+
+## 1.0.0
 
 MIAB-MCP is an independent, self-hosted Mail-in-a-Box add-on for mailbox access through MCP. Roundcube users enroll their own mailbox and control which folders and tools each OAuth connection can access.
 
