@@ -3,13 +3,13 @@
 import contextlib
 import io
 import os
-import runpy
 import sys
 import unittest
 from string import Formatter
 from types import ModuleType
 from unittest.mock import patch
 
+from miab_mcp import configure
 from miab_mcp.i18n import DEFAULT_LOCALE, MESSAGES, select_locale, translate
 
 
@@ -76,7 +76,7 @@ class I18nTests(unittest.TestCase):
 
     def test_setup_cli_language_and_default(self):
         # The command exits before file locking or group lookup in this test.
-        unix_modules = {name: ModuleType(name) for name in ("fcntl", "grp")} if os.name == "nt" else {}
+        unix_modules = {"fcntl": ModuleType("fcntl")} if os.name == "nt" else {}
         for flags, expected in (
             (["--language", "fr"], "Exécutez cette commande avec sudo."),
             (["--language", "es"], "Ejecuta este comando con sudo."),
@@ -92,6 +92,6 @@ class I18nTests(unittest.TestCase):
             ), patch.object(sys, "argv", ["configure", *flags, "setup"]):
                 output = io.StringIO()
                 with contextlib.redirect_stderr(output), self.assertRaises(SystemExit) as stopped:
-                    runpy.run_module("miab_mcp.configure", run_name="__main__")
+                    configure.main()
                 self.assertEqual(stopped.exception.code, 1)
                 self.assertEqual(output.getvalue().strip(), expected)
