@@ -116,7 +116,8 @@ The reference installation uses **Ubuntu 22.04.5 LTS**, **Mail-in-a-Box v78**, *
 | Evidence | Status |
 | --- | --- |
 | Local tests | Python tests with synthetic mailboxes exercise tool permissions, cross-account isolation, OAuth flows, paging and SMTP outcomes. PHP and JavaScript tests cover Roundcube. Local fixtures cover HTTPS activation and rollback behavior. The MCP Inspector was used in earlier local protocol testing. |
-| Grok Web and ChatGPT on the reference installation | Both completed OAuth and used the basic folder-listing, search and read tools. Both requested another connection after revocation. Their exact negotiated MCP revisions and client registration methods have yet to be captured. |
+| Generic MCP client on the reference installation | MIAB-MCP 1.0.1 passed the two-mailbox OAuth, read, isolation, refresh rotation and revocation tests. The client negotiated MCP revision `2025-11-25` and registered dynamically with `none` and `client_secret_basic`. |
+| Grok Web and ChatGPT | Not yet verified for 1.0.1. |
 | Other confirmed reference-server workflows | Tests covered scoped search, PDF extraction, selected write actions, SMTP delivery with Sent copies, the version display and localized settings in Russian, Spanish and Italian. |
 | Reference-server installation and rollback | A clean installation from GitHub, OAuth folder access, shutdown and rollback were verified. Webmail remained available and the original OAuth connection worked after restoration. Automatic hostname selection passed a separate test on the reference installation. |
 | Pending reference-server checks | A regular MIAB or Roundcube version update is still pending. The same-version reinstall and add-on upgrades verify separate paths. |

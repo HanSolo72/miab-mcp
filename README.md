@@ -15,6 +15,8 @@ The reference deployment is Mail-in-a-Box v78 on Ubuntu 22.04.5 LTS with Roundcu
 - Extract text from PDF and plain-text attachments on demand.
 - With separate permissions, move messages, change read status, create folders, save drafts or send new messages and replies after reviewing a preview.
 
+A generic test client completed the two-mailbox live test on MIAB-MCP 1.0.1 using Streamable HTTP, dynamic OAuth registration, PKCE S256 and MCP protocol revision `2025-11-25`. Grok Web and ChatGPT are not yet verified for 1.0.1. [Compatibility and verification](docs/architecture.md#compatibility-and-verification)
+
 ## Security considerations
 
 MIAB-MCP stores your regular mailbox password encrypted on the Mail-in-a-Box host. The service can decrypt it and authenticate to the full mailbox through IMAP. Encryption protects the password if only the database leaks. A compromise of the host or the shared service user can expose both the database and the key. Use a mailbox without MIAB administrator privileges.
